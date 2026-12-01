@@ -59,11 +59,12 @@ class WTrackMenu : public QMenu {
         SelectInLibrary = 1 << 15,
         Analyze = 1 << 16,
         FindOnWeb = 1 << 17,
+        CreateStem = 1 << 18,
         TrackModelFeatures = Remove | HideUnhidePurge,
         All = AutoDJ | LoadTo | Playlist | Crate | Remove | Metadata | Reset | Analyze |
                 BPM | Color | HideUnhidePurge | RemoveFromDisk | FileBrowser |
                 Properties | SearchRelated | UpdateReplayGainFromPregain | SelectInLibrary |
-                FindOnWeb
+                FindOnWeb | CreateStem
     };
     Q_DECLARE_FLAGS(Features, Feature)
 
@@ -159,6 +160,7 @@ class WTrackMenu : public QMenu {
 
     // Analysis
     void slotAnalyze();
+    void slotCreateStem();
     void slotReanalyze();
     void slotReanalyzeWithFixedTempo();
     void slotReanalyzeWithVariableTempo();
@@ -355,6 +357,9 @@ class WTrackMenu : public QMenu {
 
     // Analysis actions
     parented_ptr<QAction> m_pAnalyzeAction;
+
+    // Create a STEM file (.stem.mp4) from the track(s)
+    parented_ptr<QAction> m_pCreateStemAct;
     parented_ptr<QAction> m_pReanalyzeAction;
     parented_ptr<QAction> m_pReanalyzeConstBpmAction;
     parented_ptr<QAction> m_pReanalyzeVarBpmAction;

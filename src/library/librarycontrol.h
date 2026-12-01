@@ -113,6 +113,8 @@ class LibraryControl : public QObject {
 
     void slotTrackRatingChangeRequestRelative(int change);
 
+    void slotCreateStem(double v);
+
     // Deprecated navigation slots
     void slotSelectNextTrack(double v);
     void slotSelectPrevTrack(double v);
@@ -203,6 +205,9 @@ class LibraryControl : public QObject {
 
     // Control to show/hide the track menu
     std::unique_ptr<ControlPushButton> m_pShowTrackMenu;
+
+    // Control to create a STEM file from the selected track(s)
+    std::unique_ptr<ControlPushButton> m_pCreateStem;
 
     // Controls to navigate search history
     std::unique_ptr<ControlPushButton> m_pSelectHistoryNext;

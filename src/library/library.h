@@ -12,6 +12,7 @@
 #endif
 #include "preferences/usersettings.h"
 #include "track/track_decl.h"
+#include "track/trackref.h"
 #include "util/db/dbconnectionpool.h"
 #include "util/parented_ptr.h"
 
@@ -29,6 +30,7 @@ class PlayerManager;
 class PlaylistFeature;
 class RecordingManager;
 class SidebarModel;
+class StemCreator;
 class TrackCollectionManager;
 class WSearchLineEdit;
 class WLibrarySidebar;
@@ -134,6 +136,9 @@ class Library: public QObject {
     void slotRefreshLibraryModels();
     void slotCreatePlaylist();
     void slotCreateCrate();
+    /// Create a STEM file (.stem.mp4) for each of the given tracks in the
+    /// background and add them to the "STEMS" crate.
+    void slotCreateStems(const QList<TrackRef>& trackRefs);
     void slotSearchInCurrentView();
     void slotSearchInAllTracks();
     void onSkinLoadFinished();
@@ -207,4 +212,5 @@ class Library: public QObject {
     int m_iTrackTableRowHeight;
     bool m_editMetadataSelectedClick;
     std::unique_ptr<ControlObject> m_pKeyNotation;
+    parented_ptr<StemCreator> m_pStemCreator;
 };

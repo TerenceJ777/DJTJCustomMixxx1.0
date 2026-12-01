@@ -286,6 +286,14 @@ void Tooltips::addStandardTooltips() {
             << tr("Maximize Library")
             << tr("Hide all skin sections except the decks to have more screen space for the track library.");
 
+    add("create_stem")
+            << tr("Create STEM")
+            << tr("Separates the song(s) selected in the library into drums, "
+                  "bass, melody and vocals with AI and saves them as one STEM "
+                  "file (.stem.mp4), next to the original song.")
+            << tr("The new STEM file is added to the \"STEMS\" crate. This runs "
+                  "in the background and takes a minute or two per song.");
+
     add("show_mixer")
             << tr("Toggle Mixer")
             << tr("Show or hide the mixer.");

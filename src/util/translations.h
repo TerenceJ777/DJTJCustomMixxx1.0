@@ -76,6 +76,21 @@ class Translations {
             qDebug() << "Skipping loading of translations because the locale is 'en' or 'en_US'.";
             return;
         }
+        // Other English variants (e.g. en_CA, en_AU) mostly have no
+        // translation file. QTranslator::load(QLocale, ...) would then fall
+        // through to the user's *next* preferred system language (e.g.
+        // Chinese) and show all of Mixxx in that language. So for English,
+        // only use a translation made for this variant (e.g. en_GB) and
+        // otherwise keep the built-in English.
+        if (locale.language() == QLocale::English) {
+            if (!installTranslationFile(pApp,
+                        QStringLiteral("mixxx_") + locale.name(),
+                        translationsPath)) {
+                qDebug() << "No translation for" << locale.name()
+                         << "- using the built-in English";
+            }
+            return;
+        }
         // Load Qt translations for this locale from the system translation
         // path. This is the lowest precedence QTranslator.
         bool qtFound = installTranslations(pApp,
@@ -97,6 +112,21 @@ class Translations {
     Translations() = delete;
 
   private:
+    /// Loads e.g. "mixxx_en_CA" (falling back to "mixxx_en") but, unlike
+    /// installTranslations(), never a translation for another language.
+    static bool installTranslationFile(QCoreApplication* pApp,
+            const QString& fileName,
+            const QString& translationsPath) {
+        QTranslator* pTranslator = new QTranslator(pApp);
+        if (!pTranslator->load(fileName, translationsPath)) {
+            delete pTranslator;
+            return false;
+        }
+        qDebug() << "Loaded translations from" << pTranslator->filePath();
+        pApp->installTranslator(pTranslator);
+        return true;
+    }
+
     static bool installTranslations(QCoreApplication* pApp,
             const QLocale& locale,
             const QString& translation,

@@ -25,6 +25,7 @@
 #include "library/rhythmbox/rhythmboxfeature.h"
 #include "library/serato/seratofeature.h"
 #include "library/sidebarmodel.h"
+#include "library/stemcreator/stemcreator.h"
 #include "library/trackcollection.h"
 #include "library/trackcollectionmanager.h"
 #include "library/trackmodel.h"
@@ -180,6 +181,17 @@ Library::Library(
             this,
             &Library::onTrackAnalyzerProgress);
 
+    // STEM Creator: turns the selected songs into .stem.mp4 files in the
+    // background. New STEM files are analyzed right away so BPM, key and
+    // waveforms are ready when they're loaded.
+    m_pStemCreator = make_parented<StemCreator>(this, m_pConfig, m_pTrackCollectionManager);
+    connect(m_pStemCreator,
+            &StemCreator::stemTrackAdded,
+            this,
+            [this](TrackId trackId) {
+                emit analyzeTracks({AnalyzerScheduledTrack(trackId)});
+            });
+
     // iTunes and Rhythmbox should be last until we no longer have an obnoxious
     // messagebox popup when you select them. (This forces you to reach for your
     // mouse or keyboard if you're using MIDI control and you scroll through them...)
@@ -312,6 +324,9 @@ TrackAnalysisScheduler::Pointer Library::createTrackAnalysisScheduler(
 }
 
 void Library::stopPendingTasks() {
+    if (m_pStemCreator) {
+        m_pStemCreator->stop();
+    }
     if (m_pAnalysisFeature) {
         m_pAnalysisFeature->stopAnalysis();
     }
@@ -614,6 +629,13 @@ void Library::slotCreatePlaylist() {
 
 void Library::slotCreateCrate() {
     m_pCrateFeature->slotCreateCrate();
+}
+
+void Library::slotCreateStems(const QList<TrackRef>& trackRefs) {
+    VERIFY_OR_DEBUG_ASSERT(m_pStemCreator) {
+        return;
+    }
+    m_pStemCreator->createStems(trackRefs);
 }
 
 void Library::onSkinLoadFinished() {

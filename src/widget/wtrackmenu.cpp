@@ -579,6 +579,14 @@ void WTrackMenu::createActions() {
                 &WTrackMenu::slotReanalyzeWithVariableTempo);
     }
 
+    if (featureIsEnabled(Feature::CreateStem)) {
+        m_pCreateStemAct = make_parented<QAction>(tr("Create STEM"), this);
+        m_pCreateStemAct->setToolTip(
+                tr("Separate drums, bass, melody and vocals with AI and save "
+                   "them as one STEM file (.stem.mp4) in the STEMS crate"));
+        connect(m_pCreateStemAct, &QAction::triggered, this, &WTrackMenu::slotCreateStem);
+    }
+
     // This action is only usable when m_deckGroup is set. That is true only
     // for WTrackmenu instantiated by WTrackProperty and other deck widgets, thus
     // don't create it if a track model is set.
@@ -753,6 +761,10 @@ void WTrackMenu::setupActions() {
         m_pAnalyzeMenu->addAction(m_pReanalyzeConstBpmAction);
         m_pAnalyzeMenu->addAction(m_pReanalyzeVarBpmAction);
         addMenu(m_pAnalyzeMenu);
+    }
+
+    if (featureIsEnabled(Feature::CreateStem)) {
+        addAction(m_pCreateStemAct);
     }
 
     // This action is created only for menus instantiated by deck widgets (e.g.
@@ -1783,6 +1795,13 @@ void WTrackMenu::addToAnalysis(AnalyzerTrack::Options options) {
 
 void WTrackMenu::slotAnalyze() {
     addToAnalysis();
+}
+
+void WTrackMenu::slotCreateStem() {
+    VERIFY_OR_DEBUG_ASSERT(m_pLibrary) {
+        return;
+    }
+    m_pLibrary->slotCreateStems(getTrackRefs());
 }
 
 void WTrackMenu::slotReanalyze() {
@@ -2965,6 +2984,8 @@ bool WTrackMenu::featureIsEnabled(Feature flag) const {
         return m_pLibrary != nullptr;
     case Feature::SelectInLibrary:
         return m_pTrack != nullptr;
+    case Feature::CreateStem:
+        return m_pLibrary != nullptr;
     default:
         DEBUG_ASSERT(!"unreachable");
         return false;

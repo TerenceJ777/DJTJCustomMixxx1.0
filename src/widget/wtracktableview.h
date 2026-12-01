@@ -8,6 +8,7 @@
 #include "library/dao/playlistdao.h"
 #include "library/trackmodel.h" // Can't forward declare enums
 #include "preferences/usersettings.h"
+#include "track/trackref.h"
 #include "util/duration.h"
 #include "util/parented_ptr.h"
 #include "widget/wlibrarytableview.h"
@@ -59,6 +60,10 @@ class WTrackTableView : public WLibraryTableView {
     void trackRatingChangeRequestRelative(int change);
     TrackModel::SortColumnId getColumnIdFromCurrentIndex() override;
     QList<TrackId> getSelectedTrackIds() const;
+    /// File references of the selected (highlighted) tracks. Unlike
+    /// getSelectedTrackIds() this also works for tracks that aren't in the
+    /// library yet, e.g. in the Computer/Browse view.
+    QList<TrackRef> getSelectedTrackRefs() const;
     bool isTrackInCurrentView(const TrackId& trackId);
     void setSelectedTracks(const QList<TrackId>& tracks);
     TrackId getCurrentTrackId() const;

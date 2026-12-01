@@ -2938,3 +2938,22 @@ WSearchLineEdit::indicator:unchecked:selected {
 }
 /************** common styles for WEffectSelector ******************************
 *************** QSpinBox, QMenu, QToolTip *************************************/
+
+/************** STEM Creator button (below the library search box) ***********/
+#LibCreateStemBox {
+  margin: 3px 0px 0px 0px;
+}
+WPushButton#LibCreateStem {
+  font-family: "Open Sans";
+  font-weight: bold;
+  color: #d2d2d1;
+  background-color: #262626;
+  outline: none;
+  border-width: 2px;
+  border-image: url(skins:LateNight/classic/buttons/btn_embedded_library.svg) 2 2 2 2;
+}
+WPushButton#LibCreateStem[pressed="true"] {
+  color: #000;
+  background-color: #d09300;
+  border-image: url(skins:LateNight/classic/buttons/btn_embedded_library_active.svg) 2 2 2 2;
+}

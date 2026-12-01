@@ -1584,6 +1584,26 @@ TrackId WTrackTableView::getCurrentTrackId() const {
     return {};
 }
 
+QList<TrackRef> WTrackTableView::getSelectedTrackRefs() const {
+    TrackModel* pTrackModel = getTrackModel();
+    if (!pTrackModel) {
+        return {};
+    }
+
+    const QModelIndexList rows = getSelectedRows();
+    QList<TrackRef> trackRefs;
+    trackRefs.reserve(rows.size());
+    for (const QModelIndex& row : rows) {
+        auto trackRef = TrackRef::fromFilePath(
+                pTrackModel->getTrackLocation(row),
+                pTrackModel->getTrackId(row));
+        if (trackRef.hasLocation()) {
+            trackRefs.append(std::move(trackRef));
+        }
+    }
+    return trackRefs;
+}
+
 bool WTrackTableView::isTrackInCurrentView(const TrackId& trackId) {
     VERIFY_OR_DEBUG_ASSERT(trackId.isValid()) {
         return false;

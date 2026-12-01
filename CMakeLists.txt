@@ -1482,6 +1482,8 @@ add_library(
   src/library/serato/seratoplaylistmodel.cpp
   src/library/sidebarmodel.cpp
   src/library/starrating.cpp
+  src/library/stemcreator/dlgstemcreator.cpp
+  src/library/stemcreator/stemcreator.cpp
   src/library/tabledelegates/bpmdelegate.cpp
   src/library/tabledelegates/checkboxdelegate.cpp
   src/library/tabledelegates/colordelegate.cpp
@@ -2579,6 +2581,13 @@ if(NOT ANDROID)
     DESTINATION "${MIXXX_INSTALL_DATADIR}"
   )
 
+  # STEM Creator engine (Python script run by src/library/stemcreator)
+  install(
+    DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/stem_creator"
+    DESTINATION "${MIXXX_INSTALL_DATADIR}"
+    PATTERN "__pycache__" EXCLUDE
+  )
+
   # Translation files
   install(
     DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/res/translations"
@@ -2995,6 +3004,7 @@ if(BUILD_TESTING)
       src/test/stemtest.cpp
       src/test/steminfotest.cpp
       src/test/stemcontrolobjecttest.cpp
+      src/test/stemcreatortest.cpp
     )
   endif()
   if(BUILD_BENCH)
@@ -3283,6 +3293,22 @@ if(LOCALECOMPARE)
         unofficial::sqlite3::sqlite3
         IMPORTED_IMPLIB
       )
+    endif()
+    # Import libraries only exist on Windows. Elsewhere (e.g. macOS, where
+    # vcpkg provides a static libsqlite3.a) use the library file itself.
+    if(NOT _sqlite3_location AND NOT WIN32)
+      get_target_property(
+        _sqlite3_location
+        unofficial::sqlite3::sqlite3
+        IMPORTED_LOCATION_RELEASE
+      )
+      if(NOT _sqlite3_location)
+        get_target_property(
+          _sqlite3_location
+          unofficial::sqlite3::sqlite3
+          IMPORTED_LOCATION
+        )
+      endif()
     endif()
     if(_sqlite3_location)
       message(STATUS "Forcing link to SQLite3 library: ${_sqlite3_location}")

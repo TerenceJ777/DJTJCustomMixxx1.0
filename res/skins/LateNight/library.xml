@@ -63,6 +63,23 @@
                     </Children>
                   </WidgetGroup><!--SearchBox + Library expand toggle -->
 
+                  <!-- Create a STEM file (.stem.mp4) from the track(s)
+                    selected in the library. It's added to the STEMS crate. -->
+                  <WidgetGroup>
+                    <ObjectName>LibCreateStemBox</ObjectName>
+                    <Layout>horizontal</Layout>
+                    <SizePolicy>min,max</SizePolicy>
+                    <Children>
+                      <Template src="skins:LateNight/controls/button_1state.xml">
+                        <SetVariable name="TooltipId">create_stem</SetVariable>
+                        <SetVariable name="ObjectName">LibCreateStem</SetVariable>
+                        <SetVariable name="Size">40me,22f</SetVariable>
+                        <SetVariable name="state_0_text">CREATE STEM</SetVariable>
+                        <SetVariable name="ConfigKey">[Library],create_stem</SetVariable>
+                      </Template>
+                    </Children>
+                  </WidgetGroup><!-- LibCreateStemBox -->
+
                   <WidgetGroup>
                     <ObjectName>SearchTreeSpacer</ObjectName>
                     <Layout>horizontal</Layout>

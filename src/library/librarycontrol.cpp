@@ -498,6 +498,18 @@ LibraryControl::LibraryControl(Library* pLibrary)
                 emit showHideTrackMenu(show);
             });
 
+    // Create a STEM file (.stem.mp4) from the selected track(s) in the
+    // background and add it to the "STEMS" crate
+    m_pCreateStem = std::make_unique<ControlPushButton>(
+            ConfigKey("[Library]", "create_stem"));
+    // Queued: the slot may open a dialog, which must not happen inside the
+    // skin button's mouse press handler.
+    connect(m_pCreateStem.get(),
+            &ControlPushButton::valueChanged,
+            this,
+            &LibraryControl::slotCreateStem,
+            Qt::QueuedConnection);
+
     // Deprecated controls
     m_pSelectNextTrack = std::make_unique<ControlPushButton>(ConfigKey("[Playlist]", "SelectNextTrack"));
     connect(m_pSelectNextTrack.get(),
@@ -1254,6 +1266,19 @@ void LibraryControl::slotTrackColorNext(double v) {
     if (pTrackTableView) {
         pTrackTableView->assignNextTrackColor();
     }
+}
+
+void LibraryControl::slotCreateStem(double v) {
+    if (!m_pLibraryWidget || v <= 0) {
+        return;
+    }
+
+    // Uses the tracks highlighted in the current track list (any crate,
+    // playlist, the library or the Computer view), not the decks.
+    WTrackTableView* pTrackTableView = m_pLibraryWidget->getCurrentTrackTableView();
+    m_pLibrary->slotCreateStems(pTrackTableView
+                    ? pTrackTableView->getSelectedTrackRefs()
+                    : QList<TrackRef>{});
 }
 
 void LibraryControl::slotTrackRatingChangeRequestRelative(int change) {
