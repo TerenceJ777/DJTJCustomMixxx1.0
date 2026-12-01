@@ -2098,6 +2098,15 @@ if(APPLE)
   else()
     target_sources(mixxx-lib PRIVATE src/util/darkappearance.mm)
 
+    # MIDI clock output (e.g. Behringer TD-3, Ableton Live via IAC Driver)
+    target_sources(
+      mixxx-lib
+      PRIVATE
+        src/controllers/midi/midiclockoutput.cpp
+        src/preferences/dialog/dlgprefmidiclock.cpp
+    )
+    target_compile_definitions(mixxx-lib PUBLIC __MIDICLOCK_OUT__)
+
     option(
       MACOS_ITUNES_LIBRARY
       "Native macOS iTunes/Music.app library integration"

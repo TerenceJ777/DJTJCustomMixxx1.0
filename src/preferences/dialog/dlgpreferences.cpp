@@ -48,6 +48,10 @@
 #include "preferences/dialog/dlgprefmodplug.h"
 #endif // __MODPLUG__
 
+#ifdef __MIDICLOCK_OUT__
+#include "preferences/dialog/dlgprefmidiclock.h"
+#endif // __MIDICLOCK_OUT__
+
 #ifdef Q_OS_MACOS
 #include "util/darkappearance.h"
 #endif
@@ -131,6 +135,14 @@ DlgPreferences::DlgPreferences(
                           pControllerRootItem),
             tr("Controllers"),
             "ic_preferences_controllers.svg");
+
+#ifdef __MIDICLOCK_OUT__
+    addPageWidget(PreferencesPage(
+                          new DlgPrefMidiClock(this, m_pConfig),
+                          new QTreeWidgetItem(contentsTreeWidget, QTreeWidgetItem::Type)),
+            tr("MIDI Clock"),
+            "ic_preferences_controllers.svg");
+#endif // __MIDICLOCK_OUT__
 
 #ifdef __VINYLCONTROL__
     // It's important for this to be before the connect for wsound.

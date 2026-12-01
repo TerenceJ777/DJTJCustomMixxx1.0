@@ -17,6 +17,7 @@ class RecordingManager;
 class BroadcastManager;
 #endif
 class ControllerManager;
+class MidiClockOutput;
 class VinylControlManager;
 class TrackCollectionManager;
 class Library;
@@ -134,6 +135,9 @@ class CoreServices : public QObject {
     std::shared_ptr<BroadcastManager> m_pBroadcastManager;
 #endif
     std::shared_ptr<ControllerManager> m_pControllerManager;
+#ifdef __MIDICLOCK_OUT__
+    std::unique_ptr<MidiClockOutput> m_pMidiClockOutput;
+#endif
 
     std::shared_ptr<VinylControlManager> m_pVCManager;
 

@@ -13,6 +13,9 @@
 #endif
 #include "control/controlindicatortimer.h"
 #include "controllers/controllermanager.h"
+#ifdef __MIDICLOCK_OUT__
+#include "controllers/midi/midiclockoutput.h"
+#endif
 #include "controllers/keyboard/keyboardeventfilter.h"
 #include "controllers/scripting/controllerscriptenginebase.h"
 #include "database/mixxxdb.h"
@@ -675,6 +678,11 @@ void CoreServices::initialize() {
     qDebug() << "Creating ControllerManager";
     m_pControllerManager = std::make_shared<ControllerManager>(pConfig);
 
+#ifdef __MIDICLOCK_OUT__
+    // Sends MIDI clock to external gear. Needs the engine and deck controls.
+    m_pMidiClockOutput = std::make_unique<MidiClockOutput>(pConfig);
+#endif
+
     // Scan the library for new files and directories
     bool rescan = m_cmdlineArgs.getRescanLibrary() ||
             pConfig->getValue<bool>(library::prefs::kRescanOnStartupConfigKey);
@@ -888,6 +896,11 @@ void CoreServices::finalize() {
     // ControllerManager depends on Config
     qDebug() << t.elapsed(false).debugMillisWithUnit() << "deleting ControllerManager";
     CLEAR_AND_CHECK_DELETED(m_pControllerManager);
+
+#ifdef __MIDICLOCK_OUT__
+    qDebug() << t.elapsed(false).debugMillisWithUnit() << "deleting MidiClockOutput";
+    m_pMidiClockOutput.reset();
+#endif
 
 #ifdef __VINYLCONTROL__
     // VinylControlManager depends on a CO the engine owns
